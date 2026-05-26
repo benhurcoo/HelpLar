@@ -4,6 +4,25 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
 <title>Helplar Serviços</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B3A5C'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='40' fill='%233D8B37'>H</text></svg>"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B3A5C'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='40' fill='%233D8B37'>H</text></svg>"/>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'SEU_PIXEL_ID_AQUI');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=SEU_PIXEL_ID_AQUI&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -18,38 +37,70 @@ input,select,textarea,button{font-family:inherit}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes bellShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
 .fade-up{animation:fadeUp .35s ease both}
 .card-hover{transition:transform .2s,box-shadow .2s}
 .card-hover:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.13)!important}
 .btn-press:active{transform:scale(.96)}
 .shimmer{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+.bell-shake{animation:bellShake .5s ease}
+.slide-down{animation:slideDown .25s ease both}
+.toast-in{animation:toastIn .35s ease both}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const{useState,useEffect,useRef}=React;
+const{useState,useEffect,useRef,useCallback}=React;
 
 // ── LOGO ──────────────────────────────────────────────────────────────────────
-const LOGO="data:image/jpeg;base64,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";
+const LOGO="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 64'%3E%3Crect width='200' height='64' rx='14' fill='%231B3A5C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='38' fill='%233D8B37'%3EHelplar%3C/text%3E%3C/svg%3E";
 
 // ── CONSTANTS ─────────────────────────────────────────────────────────────────
 const N="#1B3A5C", G="#3D8B37", GL="#E8F5E9", GOLD="#F59E0B";
 const RATE=2.5;
-const WA_NUM="5511999999999"; // Número WhatsApp da Helplar
+const WA_NUM="5511999999999";
 
-const HOODS=[
-  {name:"Centro",lat:-26.2397,lng:-48.6375},
-  {name:"Praia Grande",lat:-26.2550,lng:-48.6200},
-  {name:"Enseada",lat:-26.1350,lng:-48.5750},
-  {name:"Vila da Glória",lat:-26.2450,lng:-48.6450},
-  {name:"Ubatuba",lat:-26.2300,lng:-48.6550},
-  {name:"Laranjeiras",lat:-26.2600,lng:-48.6300},
-  {name:"Paulas",lat:-26.2100,lng:-48.6600},
-];
-const CATS=["Elétrica","Hidráulica","Limpeza","Marcenaria","Pintura","Reformas Gerais"];
-const CAT_ICON={Elétrica:"⚡",Hidráulica:"🔧",Limpeza:"✨",Marcenaria:"🪵",Pintura:"🎨","Reformas Gerais":"🏠"};
-const CAT_COLOR={Elétrica:"#FEF3C7",Hidráulica:"#DBEAFE",Limpeza:"#D1FAE5",Marcenaria:"#FEF9C3",Pintura:"#FCE7F3","Reformas Gerais":"#E0E7FF"};
+// ── STORAGE HELPERS ──────────────────────────────────────────────────────────
+const LS_KEY="helplar_v2";
+const loadState=()=>{try{const d=localStorage.getItem(LS_KEY);return d?JSON.parse(d):null;}catch(e){return null;}};
+const saveState=(s)=>{try{localStorage.setItem(LS_KEY,JSON.stringify(s));}catch(e){}};
+
+const CITIES={
+  "São Francisco do Sul":[
+    {name:"Centro",lat:-26.2397,lng:-48.6375},
+    {name:"Praia Grande",lat:-26.2550,lng:-48.6200},
+    {name:"Enseada",lat:-26.1350,lng:-48.5750},
+    {name:"Vila da Glória",lat:-26.2450,lng:-48.6450},
+    {name:"Ubatuba",lat:-26.2300,lng:-48.6550},
+    {name:"Laranjeiras",lat:-26.2600,lng:-48.6300},
+    {name:"Paulas",lat:-26.2100,lng:-48.6600},
+  ],
+  "Joinville":[
+    {name:"Centro",lat:-26.3044,lng:-48.8487},
+    {name:"América",lat:-26.2900,lng:-48.8600},
+    {name:"Boa Vista",lat:-26.2800,lng:-48.8700},
+    {name:"Bucarein",lat:-26.3100,lng:-48.8400},
+    {name:"Floresta",lat:-26.3200,lng:-48.8300},
+    {name:"Glória",lat:-26.3300,lng:-48.8500},
+    {name:"Itaum",lat:-26.2700,lng:-48.8800},
+    {name:"Jardim Iririú",lat:-26.2600,lng:-48.8900},
+  ],
+  "Jaraguá do Sul":[
+    {name:"Centro",lat:-26.4855,lng:-49.0711},
+    {name:"Czerniewicz",lat:-26.4700,lng:-49.0800},
+    {name:"João Pessoa",lat:-26.5000,lng:-49.0600},
+    {name:"Rau",lat:-26.5100,lng:-49.0900},
+    {name:"Tifa Martins",lat:-26.4600,lng:-49.0500},
+  ],
+};
+const ALL_HOODS=Object.values(CITIES).flat();
+
+const CATS=["Elétrica","Hidráulica","Limpeza","Marcenaria","Pintura","Reformas Gerais","Ar-condicionado","Informática"];
+const CAT_ICON={Elétrica:"⚡",Hidráulica:"🔧",Limpeza:"✨",Marcenaria:"🪵",Pintura:"🎨","Reformas Gerais":"🏠","Ar-condicionado":"❄️","Informática":"💻"};
+const CAT_COLOR={Elétrica:"#FEF3C7",Hidráulica:"#DBEAFE",Limpeza:"#D1FAE5",Marcenaria:"#FEF9C3",Pintura:"#FCE7F3","Reformas Gerais":"#E0E7FF","Ar-condicionado":"#CFFAFE","Informática":"#FEE2E2"};
 const STATUS={
   pending:  {label:"Aguardando",  bg:"#FEF3C7",color:"#92400E",icon:"⏳"},
   confirmed:{label:"Confirmado",  bg:"#DBEAFE",color:"#1E40AF",icon:"✅"},
@@ -58,34 +109,35 @@ const STATUS={
   cancelled:{label:"Cancelado",   bg:"#FEE2E2",color:"#991B1B",icon:"❌"},
 };
 const UNITS=["por unidade","por hora","por m²","por visita","por ponto","por cômodo","por módulo","por lâmpada","por torneira"];
-let _svcId=20,_ordId=1002;
+let _svcId=200,_ordId=2000;
 
 const INIT_PROVIDERS=[
-  {id:1,name:"João Silva",category:"Elétrica",neighborhood:"Centro",lat:-26.2397,lng:-48.6375,avatar:"JS",rating:4.8,reviews:47,active:true,
+  {id:1,name:"João Silva",category:"Elétrica",city:"São Francisco do Sul",neighborhood:"Centro",lat:-26.2397,lng:-48.6375,avatar:"JS",rating:4.8,reviews:47,active:true,password:"joao123",
    services:[
-     {id:1,name:"Troca de lâmpada",description:"Substituição de lâmpadas residenciais e comerciais de qualquer tipo.",price:35,unit:"por lâmpada"},
+     {id:1,name:"Troca de lâmpada",description:"Substituição de lâmpadas residenciais e comerciais.",price:35,unit:"por lâmpada"},
      {id:2,name:"Instalação de tomada",description:"Instalação de tomadas simples ou triplas com aterramento.",price:80,unit:"por tomada"},
-     {id:3,name:"Troca de chuveiro elétrico",description:"Desmontagem do chuveiro antigo e instalação do novo com verificação.",price:120,unit:"por unidade"},
-     {id:4,name:"Instalação de ventilador",description:"Instalação completa de ventilador de teto com suporte e fiação.",price:150,unit:"por unidade"},
-   ]},
-  {id:2,name:"Maria Santos",category:"Limpeza",neighborhood:"Praia Grande",lat:-26.2550,lng:-48.6200,avatar:"MS",rating:4.9,reviews:89,active:true,
+     {id:3,name:"Troca de chuveiro elétrico",description:"Desmontagem e instalação com verificação.",price:120,unit:"por unidade"},
+     {id:4,name:"Instalação de ventilador",description:"Instalação completa com suporte e fiação.",price:150,unit:"por unidade"},
+   ],notifications:[]},
+  {id:2,name:"Maria Santos",category:"Limpeza",city:"São Francisco do Sul",neighborhood:"Praia Grande",lat:-26.2550,lng:-48.6200,avatar:"MS",rating:4.9,reviews:89,active:true,password:"maria123",
    services:[
-     {id:5,name:"Limpeza residencial",description:"Limpeza completa de apartamento ou casa incluindo banheiros e cozinha.",price:180,unit:"por visita"},
+     {id:5,name:"Limpeza residencial",description:"Limpeza completa incluindo banheiros e cozinha.",price:180,unit:"por visita"},
      {id:6,name:"Limpeza pós-obra",description:"Remoção de entulho e limpeza profunda após reforma.",price:350,unit:"por ambiente"},
-     {id:7,name:"Lavagem de sofá",description:"Higienização e lavagem a seco ou à vapor de sofás e poltronas.",price:120,unit:"por módulo"},
-     {id:8,name:"Limpeza de vidros",description:"Limpeza de janelas e portas de vidro internas e externas.",price:90,unit:"por cômodo"},
-   ]},
-  {id:3,name:"Carlos Oliveira",category:"Hidráulica",neighborhood:"Enseada",lat:-26.1350,lng:-48.5750,avatar:"CO",rating:4.7,reviews:33,active:true,
+     {id:7,name:"Lavagem de sofá",description:"Higienização e lavagem a seco ou à vapor.",price:120,unit:"por módulo"},
+     {id:8,name:"Limpeza de vidros",description:"Limpeza de janelas e portas internas e externas.",price:90,unit:"por cômodo"},
+   ],notifications:[]},
+  {id:3,name:"Carlos Oliveira",category:"Hidráulica",city:"Joinville",neighborhood:"Centro",lat:-26.3044,lng:-48.8487,avatar:"CO",rating:4.7,reviews:33,active:true,password:"carlos123",
    services:[
-     {id:9,name:"Desentupimento de pia",description:"Desentupimento e limpeza de ralos e sifões de pias.",price:100,unit:"por ponto"},
-     {id:10,name:"Troca de torneira",description:"Substituição de torneiras e misturadores em cozinha ou banheiro.",price:90,unit:"por torneira"},
-     {id:11,name:"Instalação de vaso",description:"Instalação e fixação de vaso sanitário com todas as conexões.",price:200,unit:"por unidade"},
+     {id:9,name:"Desentupimento de pia",description:"Desentupimento e limpeza de ralos e sifões.",price:100,unit:"por ponto"},
+     {id:10,name:"Troca de torneira",description:"Substituição de torneiras e misturadores.",price:90,unit:"por torneira"},
+     {id:11,name:"Instalação de vaso",description:"Instalação e fixação com todas as conexões.",price:200,unit:"por unidade"},
      {id:12,name:"Reparo de vazamento",description:"Identificação e reparo de vazamentos em tubulações.",price:150,unit:"por ponto"},
-   ]},
+   ],notifications:[]},
 ];
+
 const INIT_ORDERS=[
-  {id:1001,providerId:1,providerName:"João Silva",clientName:"Ana Lima",neighborhood:"Praia Grande",address:"Rua das Flores, 123",
-   items:[{serviceId:1,name:"Troca de lâmpada",price:35,qty:3}],subtotal:105,distance:2.1,freight:5.25,total:110.25,status:"pending",date:"2026-05-06"},
+  {id:1001,providerId:1,providerName:"João Silva",clientName:"Ana Lima",clientPhone:"",neighborhood:"Praia Grande",city:"São Francisco do Sul",address:"Rua das Flores, 123",
+   items:[{serviceId:1,name:"Troca de lâmpada",price:35,qty:3}],subtotal:105,distance:2.1,freight:5.25,total:110.25,status:"completed",date:"2026-05-01",rating:5,ratingComment:"Excelente profissional!",ratingDone:true},
 ];
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
@@ -99,10 +151,11 @@ const fmt=v=>`R$ ${Number(v).toFixed(2).replace(".",",")}`;
 const openWA=(msg="Olá, vim pelo Helplar Serviços!")=>{
   window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`,"_blank");
 };
+const avg=(arr)=>arr.length?arr.reduce((s,v)=>s+v,0)/arr.length:0;
 
 // ── SHARED UI ─────────────────────────────────────────────────────────────────
 const IS={width:"100%",border:"1.5px solid #E2E8F0",borderRadius:12,padding:"12px 16px",fontSize:14,fontFamily:"inherit",outline:"none",boxSizing:"border-box",background:"#fff",transition:"border .2s",color:"#1A202C"};
-const LS={fontSize:13,fontWeight:700,color:"#4A5568",display:"block",marginBottom:6,marginTop:16};
+const LS2={fontSize:13,fontWeight:700,color:"#4A5568",display:"block",marginBottom:6,marginTop:16};
 
 function Btn({children,onClick,variant="primary",small,full,disabled,style={}}){
   const base={border:"none",cursor:disabled?"not-allowed":"pointer",borderRadius:12,fontFamily:"inherit",fontWeight:800,transition:"all .18s",display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,padding:small?"9px 18px":"14px 24px",fontSize:small?13:15,width:full?"100%":undefined,opacity:disabled?.5:1,letterSpacing:.3,...style};
@@ -141,12 +194,21 @@ function TopBar({title,onBack,cartCount,onCart}){
   );
 }
 
-function Stars({rating,size=14}){
-  const full=Math.round(rating);
+function Stars({rating,size=14,interactive=false,onRate}){
+  const [hover,setHover]=useState(0);
+  const display=interactive?hover||0:rating;
   return(
-    <span style={{fontSize:size,display:"inline-flex",alignItems:"center",gap:3}}>
-      {"★".repeat(full).split("").map((_,i)=><span key={i} style={{color:GOLD}}>★</span>)}
-      <span style={{color:"#718096",fontSize:size-1,fontWeight:700,marginLeft:2}}>{rating.toFixed(1)}</span>
+    <span style={{fontSize:size,display:"inline-flex",alignItems:"center",gap:interactive?4:3,cursor:interactive?"pointer":"default"}}>
+      {[1,2,3,4,5].map(i=>(
+        <span key={i}
+          style={{color:i<=display?GOLD:"#CBD5E0",transition:"color .15s"}}
+          onClick={interactive?()=>onRate(i):undefined}
+          onMouseEnter={interactive?()=>setHover(i):undefined}
+          onMouseLeave={interactive?()=>setHover(0):undefined}>
+          ★
+        </span>
+      ))}
+      {!interactive&&<span style={{color:"#718096",fontSize:size-1,fontWeight:700,marginLeft:2}}>{Number(rating).toFixed(1)}</span>}
     </span>
   );
 }
@@ -168,35 +230,41 @@ function WABtn({msg,label="Falar no WhatsApp"}){
   return <Btn variant="whatsapp" onClick={()=>openWA(msg)} small>💬 {label}</Btn>;
 }
 
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function Toast({msg,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,3200);return()=>clearTimeout(t);},[]);
+  return(
+    <div className="toast-in" style={{position:"fixed",top:16,right:16,zIndex:9999,background:N,color:"#fff",borderRadius:14,padding:"13px 18px",fontSize:14,fontWeight:800,boxShadow:"0 8px 28px rgba(0,0,0,.25)",maxWidth:300}}>
+      {msg}
+    </div>
+  );
+}
+
 // ── HOME SCREEN ───────────────────────────────────────────────────────────────
 function HomeScreen({go}){
   return(
     <div style={{minHeight:"100vh",background:`linear-gradient(160deg,${N} 0%,#1a3a6c 45%,#1e5c1a 100%)`,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:28,gap:36,position:"relative",overflow:"hidden"}}>
-      {/* decorative circles */}
       {[{top:-80,right:-80,size:260,op:.07},{bottom:-60,left:-60,size:200,op:.05}].map((c,i)=>(
         <div key={i} style={{position:"absolute",top:c.top,right:c.right,bottom:c.bottom,left:c.left,width:c.size,height:c.size,borderRadius:"50%",border:"2px solid rgba(255,255,255,.15)",opacity:c.op,pointerEvents:"none"}}/>
       ))}
-
       <div className="fade-up" style={{textAlign:"center"}}>
         <div style={{background:"rgba(255,255,255,.97)",borderRadius:24,padding:"20px 32px",marginBottom:20,display:"inline-block",boxShadow:"0 12px 40px rgba(0,0,0,.3)"}}>
           <img src={LOGO} alt="Helplar Serviços" style={{width:210,height:"auto",display:"block"}}/>
         </div>
         <p style={{color:"rgba(255,255,255,.75)",fontSize:15,fontWeight:600}}>Conectando você a profissionais de qualidade</p>
       </div>
-
       <div className="fade-up" style={{width:"100%",maxWidth:400,display:"flex",flexDirection:"column",gap:13}}>
         {[
-          {label:"👤  Sou Cliente",    desc:"Buscar e contratar serviços", view:"client",        bg:"rgba(255,255,255,.96)", color:N},
+          {label:"👤  Sou Cliente",    desc:"Buscar e contratar serviços", view:"client",        bg:"rgba(255,255,255,.96)", color:N, fbEvent:"ViewContent"},
           {label:"🔧  Sou Prestador", desc:"Gerenciar meus serviços",     view:"provider-login",bg:`linear-gradient(135deg,${G},#2D6A27)`,color:"#fff"},
           {label:"⚙️  Administrador", desc:"Gestão da plataforma",        view:"admin-login",   bg:"rgba(255,255,255,.12)",color:"#fff"},
-        ].map(({label,desc,view,bg,color})=>(
-          <button key={view} onClick={()=>go(view)} className="btn-press" style={{background:bg,border:"none",borderRadius:16,padding:"18px 22px",cursor:"pointer",textAlign:"left",color,fontFamily:"inherit",transition:"transform .15s",backdropFilter:"blur(8px)"}}>
+        ].map((item)=>{ const {label,desc,view,bg,color}=item; return(
+          <button key={view} onClick={()=>{if(item.fbEvent&&typeof fbq!=="undefined")fbq("track",item.fbEvent);go(view);}} className="btn-press" style={{background:bg,border:"none",borderRadius:16,padding:"18px 22px",cursor:"pointer",textAlign:"left",color,fontFamily:"inherit",transition:"transform .15s",backdropFilter:"blur(8px)"}}>
             <div style={{fontWeight:900,fontSize:17}}>{label}</div>
             <div style={{fontSize:13,opacity:.65,marginTop:4,fontWeight:600}}>{desc}</div>
           </button>
-        ))}
+        );})}
       </div>
-
       <div className="fade-up" style={{textAlign:"center"}}>
         <WABtn msg="Olá! Vim pelo site da Helplar e gostaria de mais informações." label="Fale conosco"/>
       </div>
@@ -227,15 +295,35 @@ function BottomNav({tab,setTab,cartCount,go}){
 }
 
 // ── CLIENT HOME ───────────────────────────────────────────────────────────────
-function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQuery,setSearchQuery}){
+function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQuery,setSearchQuery,setOrders,toast}){
   const[cat,setCat]=useState("Todos");
   const[tab,setTab]=useState("home");
+  const[cityFilter,setCityFilter]=useState("Todas");
+  const[hoodFilter,setHoodFilter]=useState("Todos");
+  const[showRating,setShowRating]=useState(null); // order to rate
+  const[ratingVal,setRatingVal]=useState(0);
+  const[ratingComment,setRatingComment]=useState("");
 
-  const list=providers.filter(p=>p.active&&(cat==="Todos"||p.category===cat)&&(!searchQuery||p.name.toLowerCase().includes(searchQuery.toLowerCase())||p.category.toLowerCase().includes(searchQuery.toLowerCase())));
+  const cities=["Todas",...Object.keys(CITIES)];
+  const hoods=cityFilter==="Todas"?["Todos"]:["Todos",...(CITIES[cityFilter]||[]).map(h=>h.name)];
+
+  const list=providers.filter(p=>p.active
+    &&(cat==="Todos"||p.category===cat)
+    &&(cityFilter==="Todas"||p.city===cityFilter)
+    &&(hoodFilter==="Todos"||p.neighborhood===hoodFilter)
+    &&(!searchQuery||p.name.toLowerCase().includes(searchQuery.toLowerCase())||p.category.toLowerCase().includes(searchQuery.toLowerCase())));
+
+  const pendingRatings=orders.filter(o=>o.status==="completed"&&!o.ratingDone);
+
+  const submitRating=(orderId)=>{
+    if(!ratingVal)return;
+    setOrders(prev=>prev.map(o=>o.id===orderId?{...o,rating:ratingVal,ratingComment,ratingDone:true}:o));
+    setShowRating(null);setRatingVal(0);setRatingComment("");
+    toast("⭐ Avaliação enviada! Obrigado.");
+  };
 
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8",paddingBottom:70}}>
-      {/* HEADER */}
       <div style={{background:`linear-gradient(135deg,${N},#2C5282)`,padding:"18px 18px 30px",boxShadow:"0 4px 20px rgba(27,58,92,.3)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:tab==="home"?16:0}}>
           <img src={LOGO} alt="Helplar" style={{height:44,borderRadius:10,background:"rgba(255,255,255,.95)",padding:"3px 8px",objectFit:"contain"}}/>
@@ -256,11 +344,44 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
         )}
       </div>
 
-      {/* INÍCIO TAB */}
       {tab==="home"&&(
         <>
+          {/* pending ratings banner */}
+          {pendingRatings.length>0&&(
+            <div style={{margin:"14px 14px 0",background:"linear-gradient(135deg,#FFFBEB,#FEF3C7)",borderRadius:14,padding:"14px 16px",border:"2px solid #FCD34D",display:"flex",gap:12,alignItems:"center"}}>
+              <span style={{fontSize:28}}>⭐</span>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:800,fontSize:14,color:"#92400E"}}>Avalie seu serviço recente!</div>
+                <div style={{fontSize:12,color:"#A16207",marginTop:2}}>Você tem {pendingRatings.length} serviço{pendingRatings.length>1?"s":""} aguardando avaliação</div>
+              </div>
+              <Btn small variant="primary" onClick={()=>{setShowRating(pendingRatings[0]);setTab("orders");}}>Avaliar</Btn>
+            </div>
+          )}
+
+          {/* city filter */}
+          <div style={{padding:"12px 14px 0"}}>
+            <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:8,WebkitOverflowScrolling:"touch"}}>
+              {cities.map(c=>(
+                <button key={c} onClick={()=>{setCityFilter(c);setHoodFilter("Todos");}} className="btn-press"
+                  style={{background:cityFilter===c?"#2C5282":"#fff",color:cityFilter===c?"#fff":"#4A5568",border:"none",borderRadius:22,padding:"7px 14px",cursor:"pointer",whiteSpace:"nowrap",fontSize:12,fontWeight:700,fontFamily:"inherit",boxShadow:"0 1px 4px rgba(0,0,0,.08)",flexShrink:0}}>
+                  🏙️ {c}
+                </button>
+              ))}
+            </div>
+            {cityFilter!=="Todas"&&(
+              <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:8,WebkitOverflowScrolling:"touch"}}>
+                {hoods.map(h=>(
+                  <button key={h} onClick={()=>setHoodFilter(h)} className="btn-press"
+                    style={{background:hoodFilter===h?N:"rgba(255,255,255,.8)",color:hoodFilter===h?"#fff":"#4A5568",border:"none",borderRadius:22,padding:"6px 13px",cursor:"pointer",whiteSpace:"nowrap",fontSize:12,fontWeight:700,fontFamily:"inherit",boxShadow:"0 1px 4px rgba(0,0,0,.06)",flexShrink:0}}>
+                    📍 {h}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* category pills */}
-          <div style={{padding:"0 14px",marginTop:-14,marginBottom:4}}>
+          <div style={{padding:"0 14px",marginBottom:4}}>
             <div style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:8,WebkitOverflowScrolling:"touch"}}>
               {["Todos",...CATS].map(c=>(
                 <button key={c} onClick={()=>setCat(c)} className="btn-press" style={{background:cat===c?N:"#fff",color:cat===c?"#fff":"#4A5568",border:"none",borderRadius:22,padding:"8px 16px",cursor:"pointer",whiteSpace:"nowrap",fontSize:13,fontWeight:700,fontFamily:"inherit",boxShadow:cat===c?"0 4px 12px rgba(27,58,92,.35)":"0 1px 4px rgba(0,0,0,.08)",transition:"all .18s",flexShrink:0}}>
@@ -274,44 +395,64 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
             <div style={{fontWeight:700,fontSize:14,color:"#718096",marginBottom:14,paddingLeft:2}}>
               {list.length} prestador{list.length!==1?"es":""} disponível{list.length!==1?"is":""}
             </div>
-
             {list.length===0&&(
               <Card style={{textAlign:"center",padding:48}}>
                 <div style={{fontSize:56,marginBottom:12}}>🔍</div>
                 <div style={{fontWeight:700,color:"#718096",fontSize:16}}>Nenhum prestador encontrado</div>
-                <div style={{fontSize:13,color:"#A0AEC0",marginTop:6}}>Tente outro nome ou categoria</div>
+                <div style={{fontSize:13,color:"#A0AEC0",marginTop:6}}>Tente outros filtros</div>
               </Card>
             )}
-
             <div style={{display:"flex",flexDirection:"column",gap:14}}>
-              {list.map((p,i)=>(
-                <div key={p.id} className="fade-up card-hover" style={{animationDelay:i*.06+"s",background:"#fff",borderRadius:18,padding:"18px 18px",boxShadow:"0 2px 12px rgba(0,0,0,.07)",cursor:"pointer"}} onClick={()=>{setSelectedProvider(p);go("client-provider");}}>
-                  <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
-                    <Avatar initials={p.avatar} size={56} bg={N}/>
-                    <div style={{flex:1,minWidth:0}}>
-                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
-                        <div style={{fontWeight:900,fontSize:17,color:"#1A202C"}}>{p.name}</div>
-                        <Stars rating={p.rating}/>
-                      </div>
-                      <div style={{fontSize:13,color:"#718096",marginTop:4,fontWeight:600}}>{CAT_ICON[p.category]} {p.category} <span style={{color:"#CBD5E0"}}>·</span> 📍 {p.neighborhood}</div>
-                      <div style={{marginTop:10,display:"flex",gap:7,flexWrap:"wrap"}}>
-                        <span style={{background:CAT_COLOR[p.category]||"#EFF6FF",color:"#1A202C",borderRadius:8,padding:"4px 10px",fontSize:12,fontWeight:700}}>{p.services.length} serviços</span>
-                        <span style={{background:"#FEF9C3",color:"#713F12",borderRadius:8,padding:"4px 10px",fontSize:12,fontWeight:700}}>⭐ {p.reviews} avaliações</span>
+              {list.map((p,i)=>{
+                const provOrders=orders.filter(o=>o.providerId===p.id&&o.ratingDone&&o.rating);
+                const realRating=provOrders.length?avg(provOrders.map(o=>o.rating)):p.rating;
+                return(
+                  <div key={p.id} className="fade-up card-hover" style={{animationDelay:i*.06+"s",background:"#fff",borderRadius:18,padding:"18px 18px",boxShadow:"0 2px 12px rgba(0,0,0,.07)",cursor:"pointer"}} onClick={()=>{setSelectedProvider(p);go("client-provider");}}>
+                    <div style={{display:"flex",gap:14,alignItems:"flex-start"}}>
+                      <Avatar initials={p.avatar} size={56} bg={N}/>
+                      <div style={{flex:1,minWidth:0}}>
+                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8}}>
+                          <div style={{fontWeight:900,fontSize:17,color:"#1A202C"}}>{p.name}</div>
+                          <Stars rating={realRating}/>
+                        </div>
+                        <div style={{fontSize:13,color:"#718096",marginTop:4,fontWeight:600}}>{CAT_ICON[p.category]} {p.category} <span style={{color:"#CBD5E0"}}>·</span> 📍 {p.neighborhood}, {p.city}</div>
+                        <div style={{marginTop:10,display:"flex",gap:7,flexWrap:"wrap"}}>
+                          <span style={{background:CAT_COLOR[p.category]||"#EFF6FF",color:"#1A202C",borderRadius:8,padding:"4px 10px",fontSize:12,fontWeight:700}}>{p.services.length} serviços</span>
+                          <span style={{background:"#FEF9C3",color:"#713F12",borderRadius:8,padding:"4px 10px",fontSize:12,fontWeight:700}}>⭐ {provOrders.length||p.reviews} avaliações</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </>
       )}
 
-      {/* MEUS PEDIDOS TAB */}
       {tab==="orders"&&(
         <div style={{padding:"20px 14px"}}>
           <div style={{fontWeight:900,fontSize:20,color:N,marginBottom:4}}>Meus Pedidos</div>
           <div style={{fontSize:13,color:"#718096",fontWeight:600,marginBottom:18}}>Acompanhe o status dos seus serviços</div>
+
+          {/* Rating modal */}
+          {showRating&&(
+            <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.5)",zIndex:999,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+              <div className="fade-up" style={{background:"#fff",borderRadius:20,padding:24,width:"100%",maxWidth:380,boxShadow:"0 20px 60px rgba(0,0,0,.3)"}}>
+                <div style={{fontWeight:900,fontSize:18,color:N,marginBottom:6}}>⭐ Avaliar Serviço</div>
+                <div style={{fontSize:13,color:"#718096",marginBottom:18}}>Pedido #{showRating.id} · {showRating.providerName}</div>
+                <div style={{textAlign:"center",marginBottom:16}}>
+                  <Stars rating={ratingVal} size={36} interactive onRate={setRatingVal}/>
+                  <div style={{fontSize:12,color:"#A0AEC0",marginTop:8}}>Toque nas estrelas para avaliar</div>
+                </div>
+                <textarea value={ratingComment} onChange={e=>setRatingComment(e.target.value)} placeholder="Deixe um comentário (opcional)..." rows={3} style={{...IS,resize:"none",marginBottom:16}}/>
+                <div style={{display:"flex",gap:10}}>
+                  <Btn onClick={()=>submitRating(showRating.id)} variant="green" full disabled={!ratingVal}>Enviar Avaliação</Btn>
+                  <Btn onClick={()=>setShowRating(null)} variant="ghost" small>Depois</Btn>
+                </div>
+              </div>
+            </div>
+          )}
 
           {orders.length===0?(
             <Card style={{textAlign:"center",padding:52}}>
@@ -328,7 +469,6 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
                 const curIdx=provArr.indexOf(o.status);
                 return(
                   <div key={o.id} className="fade-up" style={{animationDelay:i*.08+"s",background:"#fff",borderRadius:18,overflow:"hidden",boxShadow:"0 2px 14px rgba(0,0,0,.08)"}}>
-                    {/* colored top stripe */}
                     <div style={{height:5,background:`linear-gradient(90deg,${st.color},${st.color}88)`}}/>
                     <div style={{padding:"16px 18px"}}>
                       <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
@@ -338,15 +478,13 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
                         </div>
                         <Badge status={o.status}/>
                       </div>
-                      {/* provider block */}
                       <div style={{display:"flex",gap:10,alignItems:"center",background:"#F7FAFC",borderRadius:12,padding:"10px 13px",marginBottom:13}}>
                         <Avatar initials={o.providerName.split(" ").map(w=>w[0]).join("").slice(0,2)} size={38} bg={N}/>
                         <div>
                           <div style={{fontWeight:800,fontSize:14,color:"#1A202C"}}>{o.providerName}</div>
-                          <div style={{fontSize:12,color:"#718096",fontWeight:600}}>📍 {o.neighborhood} · {o.address}</div>
+                          <div style={{fontSize:12,color:"#718096",fontWeight:600}}>📍 {o.neighborhood}, {o.city}</div>
                         </div>
                       </div>
-                      {/* items */}
                       <div style={{marginBottom:12}}>
                         {o.items.map(it=>(
                           <div key={it.serviceId} style={{display:"flex",justifyContent:"space-between",fontSize:13,padding:"5px 0",borderBottom:"1px solid #F0F4F8"}}>
@@ -355,7 +493,6 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
                           </div>
                         ))}
                       </div>
-                      {/* totals */}
                       <div style={{background:"#F7FAFC",borderRadius:12,padding:"12px 14px",marginBottom:14}}>
                         {[["Subtotal",fmt(o.subtotal)],[`Deslocamento (${o.distance} km)`,fmt(o.freight)]].map(([l,v])=>(
                           <div key={l} style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:5}}>
@@ -366,9 +503,8 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
                           <span style={{color:N}}>Total</span><span style={{color:G}}>{fmt(o.total)}</span>
                         </div>
                       </div>
-                      {/* progress timeline */}
                       {o.status!=="cancelled"&&(
-                        <div>
+                        <div style={{marginBottom:14}}>
                           <div style={{fontSize:12,color:"#A0AEC0",fontWeight:700,marginBottom:10}}>PROGRESSO</div>
                           <div style={{display:"flex",alignItems:"center"}}>
                             {provArr.map((s,idx)=>{
@@ -388,9 +524,22 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
                           </div>
                         </div>
                       )}
-                      <div style={{marginTop:14}}>
-                        <WABtn msg={`Olá! Tenho uma dúvida sobre o pedido #${o.id} no Helplar.`} label="Suporte via WhatsApp"/>
-                      </div>
+                      {/* Rating section */}
+                      {o.status==="completed"&&(
+                        o.ratingDone?(
+                          <div style={{background:"#FFFBEB",borderRadius:12,padding:"10px 14px",marginBottom:10}}>
+                            <Stars rating={o.rating} size={16}/>
+                            {o.ratingComment&&<div style={{fontSize:12,color:"#713F12",fontWeight:600,marginTop:4}}>"{o.ratingComment}"</div>}
+                          </div>
+                        ):(
+                          <div style={{marginBottom:10,background:"linear-gradient(135deg,#FFFBEB,#FEF3C7)",borderRadius:12,padding:"14px 16px",border:"2px solid #FCD34D"}}>
+                            <div style={{fontWeight:800,fontSize:13,color:"#92400E",marginBottom:8}}>⭐ Como foi o serviço?</div>
+                            <div style={{fontSize:12,color:"#A16207",marginBottom:10}}>Sua avaliação ajuda outros clientes a escolher melhor.</div>
+                            <Btn small variant="primary" onClick={()=>setShowRating(o)} style={{width:"100%"}}>✍️ Avaliar agora</Btn>
+                          </div>
+                        )
+                      )}
+                      <WABtn msg={`Olá! Tenho uma dúvida sobre o pedido #${o.id} no Helplar.`} label="Suporte via WhatsApp"/>
                     </div>
                   </div>
                 );
@@ -406,23 +555,24 @@ function ClientHome({providers,cartCount,orders,go,setSelectedProvider,searchQue
 }
 
 // ── PROVIDER DETAIL ───────────────────────────────────────────────────────────
-function ProviderDetail({provider,cart,addToCart,removeFromCart,cartCount,cartTotal,go}){
+function ProviderDetail({provider,orders,cart,addToCart,removeFromCart,cartCount,cartTotal,go}){
   const cartMap={};
   cart.forEach(i=>{cartMap[i.serviceId]=i.qty;});
+  const provOrders=orders.filter(o=>o.providerId===provider.id&&o.ratingDone&&o.rating);
+  const realRating=provOrders.length?avg(provOrders.map(o=>o.rating)):provider.rating;
+  const allComments=provOrders.filter(o=>o.ratingComment);
 
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8"}}>
       <TopBar title={provider.name} onBack={()=>go("client")} onCart={()=>go("client-cart")} cartCount={cartCount}/>
-
-      {/* hero */}
       <div style={{background:`linear-gradient(135deg,${N},#2C5282)`,padding:"22px 20px 32px"}}>
         <div style={{display:"flex",gap:16,alignItems:"center"}}>
           <Avatar initials={provider.avatar} size={66} bg="rgba(255,255,255,.25)"/>
           <div>
             <div style={{color:"#fff",fontWeight:900,fontSize:21,marginBottom:3}}>{provider.name}</div>
-            <div style={{color:"rgba(255,255,255,.75)",fontSize:13,fontWeight:600,marginBottom:6}}>{CAT_ICON[provider.category]} {provider.category} · 📍 {provider.neighborhood}</div>
-            <Stars rating={provider.rating} size={15}/>
-            <span style={{color:"rgba(255,255,255,.6)",fontSize:12,marginLeft:6,fontWeight:600}}>{provider.reviews} avaliações</span>
+            <div style={{color:"rgba(255,255,255,.75)",fontSize:13,fontWeight:600,marginBottom:6}}>{CAT_ICON[provider.category]} {provider.category} · 📍 {provider.neighborhood}, {provider.city}</div>
+            <Stars rating={realRating} size={15}/>
+            <span style={{color:"rgba(255,255,255,.6)",fontSize:12,marginLeft:6,fontWeight:600}}>{provOrders.length||provider.reviews} avaliações</span>
           </div>
         </div>
         <div style={{marginTop:16}}>
@@ -462,12 +612,28 @@ function ProviderDetail({provider,cart,addToCart,removeFromCart,cartCount,cartTo
             );
           })}
         </div>
+
+        {/* Reviews section */}
+        {allComments.length>0&&(
+          <div style={{marginTop:24}}>
+            <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:14}}>💬 Avaliações dos clientes</div>
+            <div style={{display:"flex",flexDirection:"column",gap:10}}>
+              {allComments.map((o,i)=>(
+                <Card key={o.id} style={{padding:"14px 16px"}}>
+                  <Stars rating={o.rating} size={14}/>
+                  <div style={{fontSize:13,color:"#4A5568",fontWeight:600,marginTop:6}}>"{o.ratingComment}"</div>
+                  <div style={{fontSize:11,color:"#A0AEC0",marginTop:4}}>{o.clientName} · {o.date}</div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {cartCount>0&&(
         <div style={{position:"fixed",bottom:0,left:0,right:0,padding:"14px 18px",background:"rgba(255,255,255,.97)",backdropFilter:"blur(12px)",boxShadow:"0 -4px 20px rgba(0,0,0,.12)",display:"flex",gap:13,alignItems:"center",maxWidth:680,margin:"0 auto"}}>
           <div style={{flex:1}}>
-            <div style={{fontSize:13,color:"#718096",fontWeight:600}}>{cartCount} serviço{cartCount!==1?"s":""} selecionado{cartCount!==1?"s":""}</div>
+            <div style={{fontSize:13,color:"#718096",fontWeight:600}}>{cartCount} serviço{cartCount!==1?"s":""}</div>
             <div style={{fontWeight:900,fontSize:19,color:N}}>{fmt(cartTotal)}</div>
           </div>
           <Btn onClick={()=>go("client-cart")} variant="green">Ver carrinho →</Btn>
@@ -490,7 +656,6 @@ function CartScreen({cart,addToCart,removeFromCart,cartTotal,go,providers}){
       </div>
     </div>
   );
-
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8"}}>
       <TopBar title="Meu Carrinho" onBack={()=>go("client")}/>
@@ -533,24 +698,29 @@ function CartScreen({cart,addToCart,removeFromCart,cartTotal,go,providers}){
 }
 
 // ── CHECKOUT ──────────────────────────────────────────────────────────────────
-function CheckoutScreen({cart,cartTotal,providers,go,orders,setOrders,setCart,setOrderConfirmation}){
+function CheckoutScreen({cart,cartTotal,providers,go,orders,setOrders,setCart,setOrderConfirmation,setProviders,toast}){
   const[clientName,setClientName]=useState("");
-  const[address,setAddress]=useState("");
+  const[clientPhone,setClientPhone]=useState("");
+  const[cityChk,setCityChk]=useState(Object.keys(CITIES)[0]);
   const[hood,setHood]=useState("");
-  const hoodObj=HOODS.find(h=>h.name===hood);
+  const[address,setAddress]=useState("");
+  const hoodObj=(CITIES[cityChk]||[]).find(h=>h.name===hood);
   const providerId=cart[0]?.providerId;
   const provider=providers.find(p=>p.id===providerId);
   const distance=(hoodObj&&provider)?haversine(provider.lat,provider.lng,hoodObj.lat,hoodObj.lng):0;
   const freight=distance*RATE;
   const total=cartTotal+freight;
-  const canSubmit=clientName.trim()&&address.trim()&&hood;
+  const canSubmit=clientName.trim()&&address.trim()&&hood&&clientPhone.trim();
 
   const handleSubmit=()=>{
     if(!canSubmit)return;
-    const order={id:_ordId++,providerId:provider.id,providerName:provider.name,clientName,neighborhood:hood,address,items:cart.map(i=>({serviceId:i.serviceId,name:i.name,price:i.price,qty:i.qty})),subtotal:cartTotal,distance:+distance.toFixed(2),freight:+freight.toFixed(2),total:+total.toFixed(2),status:"pending",date:new Date().toISOString().split("T")[0]};
+    const order={id:_ordId++,providerId:provider.id,providerName:provider.name,clientName,clientPhone,neighborhood:hood,city:cityChk,address,items:cart.map(i=>({serviceId:i.serviceId,name:i.name,price:i.price,qty:i.qty})),subtotal:cartTotal,distance:+distance.toFixed(2),freight:+freight.toFixed(2),total:+total.toFixed(2),status:"pending",date:new Date().toISOString().split("T")[0],ratingDone:false};
     setOrders(prev=>[...prev,order]);
+    // notify provider
+    setProviders(prev=>prev.map(p=>p.id===provider.id?{...p,notifications:[...(p.notifications||[]),{id:Date.now(),orderId:order.id,msg:`Novo pedido #${order.id} de ${clientName}!`,read:false,date:order.date}]}:p));
     setOrderConfirmation(order);
     setCart([]);
+    toast("✅ Pedido enviado com sucesso!");if(typeof fbq!=="undefined"){fbq("track","Purchase",{value:+total.toFixed(2),currency:"BRL"});}
     go("client-confirmation");
   };
 
@@ -559,18 +729,23 @@ function CheckoutScreen({cart,cartTotal,providers,go,orders,setOrders,setCart,se
       <TopBar title="Finalizar Pedido" onBack={()=>go("client-cart")}/>
       <div style={{padding:"16px 14px 130px",display:"flex",flexDirection:"column",gap:15}}>
         <Card style={{border:`2px solid #E2E8F0`}}>
-          <div style={{fontWeight:800,fontSize:16,color:N,marginBottom:6}}>📍 Endereço de atendimento</div>
-          <label style={LS}>Seu nome *</label>
+          <div style={{fontWeight:800,fontSize:16,color:N,marginBottom:6}}>📍 Seus dados</div>
+          <label style={LS2}>Nome completo *</label>
           <input value={clientName} onChange={e=>setClientName(e.target.value)} placeholder="Nome completo" style={IS}/>
-          <label style={LS}>Bairro *</label>
+          <label style={LS2}>WhatsApp / Telefone *</label>
+          <input value={clientPhone} onChange={e=>setClientPhone(e.target.value)} placeholder="(47) 99999-9999" style={IS}/>
+          <label style={LS2}>Cidade *</label>
+          <select value={cityChk} onChange={e=>{setCityChk(e.target.value);setHood("");}} style={IS}>
+            {Object.keys(CITIES).map(c=><option key={c}>{c}</option>)}
+          </select>
+          <label style={LS2}>Bairro *</label>
           <select value={hood} onChange={e=>setHood(e.target.value)} style={IS}>
             <option value="">Selecione o bairro</option>
-            {HOODS.map(h=><option key={h.name}>{h.name}</option>)}
+            {(CITIES[cityChk]||[]).map(h=><option key={h.name}>{h.name}</option>)}
           </select>
-          <label style={LS}>Endereço completo *</label>
+          <label style={LS2}>Endereço completo *</label>
           <input value={address} onChange={e=>setAddress(e.target.value)} placeholder="Rua, número, complemento" style={IS}/>
         </Card>
-
         {provider&&(
           <Card style={{border:`2px solid ${GL}`}}>
             <div style={{fontWeight:800,fontSize:16,color:N,marginBottom:14}}>🧾 Resumo do pedido</div>
@@ -585,7 +760,7 @@ function CheckoutScreen({cart,cartTotal,providers,go,orders,setOrders,setCart,se
               </div>
             ))}
             <div style={{borderTop:"2px dashed #E2E8F0",margin:"12px 0"}}/>
-            {[["Subtotal",fmt(cartTotal)],hood&&[`Deslocamento (${distance.toFixed(1)} km · R$ 2,50/km)`,fmt(freight)]].filter(Boolean).map(([l,v])=>(
+            {[["Subtotal",fmt(cartTotal)],hood?[`Deslocamento (${distance.toFixed(1)} km · R$ 2,50/km)`,fmt(freight)]:["Deslocamento","Selecione o bairro"]].filter(Boolean).map(([l,v])=>(
               <div key={l} style={{display:"flex",justifyContent:"space-between",marginBottom:7,fontSize:14}}>
                 <span style={{color:"#718096",fontWeight:600}}>{l}</span>
                 <span style={{fontWeight:800}}>{v}</span>
@@ -614,7 +789,6 @@ function ConfirmationScreen({order,go}){
         <div style={{width:90,height:90,borderRadius:"50%",background:`linear-gradient(135deg,${G},#2D6A27)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:44,margin:"0 auto 20px",boxShadow:`0 8px 28px ${G}55`}}>✅</div>
         <h2 style={{color:N,fontSize:26,fontWeight:900,marginBottom:6}}>Pedido realizado!</h2>
         <div style={{color:"#718096",fontSize:14,fontWeight:600,marginBottom:24}}>Pedido #{order.id} · {order.providerName}</div>
-
         <Card style={{marginBottom:20,border:`2px solid ${GL}`,textAlign:"left"}}>
           {order.items.map(i=>(
             <div key={i.serviceId} style={{display:"flex",justifyContent:"space-between",marginBottom:8,fontSize:14}}>
@@ -624,7 +798,7 @@ function ConfirmationScreen({order,go}){
           ))}
           <div style={{borderTop:"2px dashed #E2E8F0",margin:"10px 0"}}/>
           <div style={{display:"flex",justifyContent:"space-between",fontSize:14,marginBottom:5}}>
-            <span style={{color:"#718096",fontWeight:600}}>Taxa de deslocamento ({order.distance} km)</span>
+            <span style={{color:"#718096",fontWeight:600}}>Deslocamento ({order.distance} km)</span>
             <span style={{fontWeight:800}}>{fmt(order.freight)}</span>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",fontSize:20,fontWeight:900,marginTop:8}}>
@@ -632,12 +806,11 @@ function ConfirmationScreen({order,go}){
             <span style={{color:G}}>{fmt(order.total)}</span>
           </div>
         </Card>
-
         <div style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center",marginBottom:14}}>
           <Btn onClick={()=>go("client")} variant="green">📋 Meus Pedidos</Btn>
           <Btn onClick={()=>go("client")} variant="ghost">Nova contratação</Btn>
         </div>
-        <WABtn msg={`Olá! Acabei de fazer o pedido #${order.id} no Helplar com ${order.providerName}.`} label="Confirmar via WhatsApp"/>
+        <WABtn msg={`Olá! Acabei de fazer o pedido #${order.id} no Helplar com ${order.providerName}. Meu contato: ${order.clientPhone}`} label="Confirmar via WhatsApp"/>
       </div>
     </div>
   );
@@ -646,45 +819,73 @@ function ConfirmationScreen({order,go}){
 // ── PROVIDER LOGIN ────────────────────────────────────────────────────────────
 function ProviderLogin({providers,setCurrentProvider,go}){
   const[sel,setSel]=useState(null);
+  const[pw,setPw]=useState("");
+  const[err,setErr]=useState(false);
   const active=providers.filter(p=>p.active);
+  const tryLogin=()=>{
+    const p=providers.find(x=>x.id===sel);
+    if(!p)return;
+    if(p.password&&pw!==p.password){setErr(true);setTimeout(()=>setErr(false),2200);return;}
+    setCurrentProvider(p);go("provider-dashboard");
+  };
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8"}}>
       <TopBar title="Área do Prestador" onBack={()=>go("home")}/>
       <div style={{padding:"24px 14px"}}>
         <div style={{fontWeight:900,fontSize:20,color:N,marginBottom:4}}>Selecione seu perfil</div>
-        <div style={{fontSize:14,color:"#718096",fontWeight:600,marginBottom:22}}>Acesso demonstrativo</div>
-        <div style={{display:"flex",flexDirection:"column",gap:12,marginBottom:24}}>
+        <div style={{fontSize:14,color:"#718096",fontWeight:600,marginBottom:22}}>e informe sua senha de acesso</div>
+        <div style={{display:"flex",flexDirection:"column",gap:12,marginBottom:20}}>
           {active.map(p=>(
-            <div key={p.id} onClick={()=>setSel(p.id)} className="card-hover" style={{background:"#fff",borderRadius:16,padding:"16px 18px",boxShadow:sel===p.id?`0 0 0 3px ${G},0 4px 16px rgba(61,139,55,.2)`:"0 2px 10px rgba(0,0,0,.07)",cursor:"pointer",transition:"box-shadow .2s"}}>
+            <div key={p.id} onClick={()=>{setSel(p.id);setErr(false);}} className="card-hover" style={{background:"#fff",borderRadius:16,padding:"16px 18px",boxShadow:sel===p.id?`0 0 0 3px ${G},0 4px 16px rgba(61,139,55,.2)`:"0 2px 10px rgba(0,0,0,.07)",cursor:"pointer",transition:"box-shadow .2s"}}>
               <div style={{display:"flex",gap:14,alignItems:"center"}}>
                 <Avatar initials={p.avatar} size={50} bg={sel===p.id?G:N}/>
                 <div style={{flex:1}}>
                   <div style={{fontWeight:800,fontSize:16,color:"#1A202C"}}>{p.name}</div>
-                  <div style={{fontSize:13,color:"#718096",fontWeight:600,marginTop:2}}>{CAT_ICON[p.category]} {p.category} · 📍 {p.neighborhood}</div>
-                  <div style={{fontSize:12,color:"#A0AEC0",marginTop:4,fontWeight:600}}>⭐ {p.rating} · {p.reviews} avaliações</div>
+                  <div style={{fontSize:13,color:"#718096",fontWeight:600,marginTop:2}}>{CAT_ICON[p.category]} {p.category} · 📍 {p.neighborhood}, {p.city}</div>
                 </div>
-                {sel===p.id&&<div style={{width:26,height:26,borderRadius:"50%",background:G,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:14,boxShadow:`0 2px 8px ${G}66`}}>✓</div>}
+                {sel===p.id&&<div style={{width:26,height:26,borderRadius:"50%",background:G,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:14}}>✓</div>}
               </div>
             </div>
           ))}
-          {active.length===0&&<Card style={{textAlign:"center",padding:36,color:"#A0AEC0"}}><div style={{fontSize:48,marginBottom:10}}>😔</div><div style={{fontWeight:700}}>Nenhum prestador ativo</div></Card>}
         </div>
-        <Btn onClick={()=>{const p=providers.find(x=>x.id===sel);if(p){setCurrentProvider(p);go("provider-dashboard");}}} variant="green" full disabled={!sel}>Entrar como prestador</Btn>
+        {sel&&(
+          <div style={{marginBottom:16}}>
+            <label style={LS2}>Senha de acesso</label>
+            <input type="password" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==="Enter"&&tryLogin()} placeholder="Digite sua senha" style={{...IS,border:`2px solid ${err?"#EF4444":"#E2E8F0"}`}}/>
+            {err&&<div style={{color:"#EF4444",fontSize:13,fontWeight:700,marginTop:6}}>⚠️ Senha incorreta</div>}
+            <div style={{fontSize:12,color:"#A0AEC0",marginTop:6,fontWeight:600}}>💡 Dica: a senha padrão é o primeiro nome em minúsculas + 123</div>
+          </div>
+        )}
+        <Btn onClick={tryLogin} variant="green" full disabled={!sel||!pw}>Entrar</Btn>
       </div>
     </div>
   );
 }
 
 // ── PROVIDER DASHBOARD ────────────────────────────────────────────────────────
-function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,setCurrentProvider}){
+function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,setCurrentProvider,toast}){
   const[tab,setTab]=useState("services");
   const[showAdd,setShowAdd]=useState(false);
   const[form,setForm]=useState({name:"",description:"",price:"",unit:"por unidade"});
   const[aiLoad,setAiLoad]=useState(false);
-  const[regForm,setRegForm]=useState({name:"",category:CATS[0],neighborhood:HOODS[0].name});
+  const[regForm,setRegForm]=useState({name:"",category:CATS[0],city:Object.keys(CITIES)[0],neighborhood:Object.values(CITIES)[0][0].name,password:""});
+  const[pwForm,setPwForm]=useState({current:"",novo:"",confirm:""});
+  const[pwError,setPwError]=useState("");
+  const bellRef=useRef(null);
 
   const curr=providers.find(p=>p.id===provider.id)||provider;
   const myOrders=orders.filter(o=>o.providerId===provider.id);
+  const unread=(curr.notifications||[]).filter(n=>!n.read).length;
+
+  // auto-shake bell on new notification
+  useEffect(()=>{
+    if(unread>0&&bellRef.current){
+      bellRef.current.classList.add("bell-shake");
+      setTimeout(()=>bellRef.current?.classList.remove("bell-shake"),600);
+    }
+  },[unread]);
+
+  const markAllRead=()=>setProviders(prev=>prev.map(p=>p.id===curr.id?{...p,notifications:(p.notifications||[]).map(n=>({...n,read:true}))}:p));
 
   const handleAI=async()=>{
     if(!form.name)return;
@@ -696,7 +897,8 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
       const text=(data.content?.[0]?.text||"{}").replace(/\`\`\`[a-z]*|\`\`\`/g,"").trim();
       const parsed=JSON.parse(text);
       setForm(f=>({...f,description:parsed.description||f.description,price:parsed.price?.toString()||f.price,unit:parsed.unit||f.unit}));
-    }catch(e){console.error(e);}
+      toast("✨ Sugestão da IA aplicada!");
+    }catch(e){toast("⚠️ Erro ao consultar IA");}
     setAiLoad(false);
   };
 
@@ -706,9 +908,14 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
     setProviders(prev=>prev.map(p=>p.id===curr.id?{...p,services:[...p.services,svc]}:p));
     setForm({name:"",description:"",price:"",unit:"por unidade"});
     setShowAdd(false);
+    toast("✅ Serviço cadastrado!");
   };
 
-  const TABS=[["services","🛠️ Serviços"],["orders","📋 Pedidos"],["register","➕ Cadastro"]];
+  const TABS=[["services","🛠️ Serviços"],["orders","📋 Pedidos"],["notif","🔔 Avisos"],["register","➕ Cadastro"],["senha","🔑 Senha"]];
+
+  // compute real rating from orders
+  const ratedOrders=myOrders.filter(o=>o.ratingDone&&o.rating);
+  const realRating=ratedOrders.length?avg(ratedOrders.map(o=>o.rating)):curr.rating;
 
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8"}}>
@@ -716,25 +923,30 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
         <div style={{padding:"18px 18px 0"}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:18}}>
             <img src={LOGO} alt="Helplar" style={{height:42,borderRadius:10,background:"rgba(255,255,255,.95)",padding:"3px 8px",objectFit:"contain"}}/>
-            <div style={{textAlign:"right"}}>
+            <div style={{textAlign:"right",flex:1,marginLeft:12}}>
               <div style={{color:"rgba(255,255,255,.6)",fontSize:12,fontWeight:600}}>Área do Prestador</div>
               <div style={{color:"#fff",fontWeight:900,fontSize:17}}>{curr.name}</div>
               <div style={{color:"rgba(255,255,255,.65)",fontSize:12,fontWeight:600}}>{CAT_ICON[curr.category]} {curr.category} · {curr.neighborhood}</div>
             </div>
-            <button onClick={()=>{setCurrentProvider(null);go("home");}} style={{background:"rgba(255,255,255,.15)",border:"none",color:"#fff",borderRadius:9,padding:"8px 13px",cursor:"pointer",fontSize:13,fontWeight:700,backdropFilter:"blur(4px)"}}>Sair</button>
+            <div style={{display:"flex",gap:8,alignItems:"center",marginLeft:10}}>
+              <button ref={bellRef} onClick={()=>{setTab("notif");markAllRead();}} style={{position:"relative",background:"rgba(255,255,255,.15)",border:"none",color:"#fff",borderRadius:10,padding:"9px 12px",cursor:"pointer",fontSize:18,backdropFilter:"blur(4px)"}}>
+                🔔{unread>0&&<span style={{position:"absolute",top:-4,right:-4,background:"#EF4444",color:"#fff",borderRadius:10,fontSize:10,padding:"1px 5px",fontWeight:900}}>{unread}</span>}
+              </button>
+              <button onClick={()=>{setCurrentProvider(null);go("home");}} style={{background:"rgba(255,255,255,.15)",border:"none",color:"#fff",borderRadius:9,padding:"8px 13px",cursor:"pointer",fontSize:13,fontWeight:700,backdropFilter:"blur(4px)"}}>Sair</button>
+            </div>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:16}}>
-            {[{l:"Serviços",v:curr.services.length,i:"🛠️"},{l:"Pedidos",v:myOrders.length,i:"📋"},{l:"Avaliação",v:curr.rating.toFixed(1)+"⭐",i:""}].map(s=>(
-              <div key={s.l} style={{background:"rgba(255,255,255,.13)",backdropFilter:"blur(8px)",borderRadius:12,padding:"11px 8px",textAlign:"center"}}>
-                <div style={{color:"#fff",fontWeight:900,fontSize:18}}>{s.v}</div>
-                <div style={{color:"rgba(255,255,255,.65)",fontSize:11,fontWeight:600}}>{s.l}</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:16}}>
+            {[{l:"Serviços",v:curr.services.length,i:"🛠️"},{l:"Pedidos",v:myOrders.length,i:"📋"},{l:"Avaliação",v:realRating.toFixed(1)+"⭐",i:""},{l:"Avisos",v:unread||0,i:"🔔"}].map(s=>(
+              <div key={s.l} style={{background:"rgba(255,255,255,.13)",backdropFilter:"blur(8px)",borderRadius:12,padding:"10px 6px",textAlign:"center"}}>
+                <div style={{color:"#fff",fontWeight:900,fontSize:16}}>{s.v}</div>
+                <div style={{color:"rgba(255,255,255,.65)",fontSize:10,fontWeight:600}}>{s.l}</div>
               </div>
             ))}
           </div>
-          <div style={{display:"flex",gap:2}}>
+          <div style={{display:"flex",gap:1,overflowX:"auto"}}>
             {TABS.map(([k,lbl])=>(
-              <button key={k} onClick={()=>setTab(k)} style={{flex:1,background:tab===k?"#fff":"transparent",border:"none",borderRadius:"10px 10px 0 0",padding:"10px 4px",color:tab===k?N:"rgba(255,255,255,.7)",fontWeight:tab===k?800:600,cursor:"pointer",fontSize:12,fontFamily:"inherit",transition:"all .2s"}}>
-                {lbl}
+              <button key={k} onClick={()=>{setTab(k);if(k==="notif")markAllRead();}} style={{flex:"0 0 auto",background:tab===k?"#fff":"transparent",border:"none",borderRadius:"10px 10px 0 0",padding:"10px 12px",color:tab===k?N:"rgba(255,255,255,.7)",fontWeight:tab===k?800:600,cursor:"pointer",fontSize:11,fontFamily:"inherit",transition:"all .2s",whiteSpace:"nowrap",position:"relative"}}>
+                {lbl}{k==="notif"&&unread>0&&<span style={{marginLeft:4,background:"#EF4444",color:"#fff",borderRadius:10,padding:"1px 5px",fontSize:10,fontWeight:900}}>{unread}</span>}
               </button>
             ))}
           </div>
@@ -752,18 +964,18 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
             {showAdd&&(
               <Card style={{marginBottom:16,border:`2px solid ${G}`,background:"#FAFFFE"}}>
                 <div style={{fontWeight:800,fontSize:16,color:N,marginBottom:16}}>✨ Novo Serviço</div>
-                <label style={LS}>Nome do serviço *</label>
+                <label style={LS2}>Nome do serviço *</label>
                 <div style={{display:"flex",gap:9}}>
                   <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Ex: Troca de chuveiro" style={{...IS,flex:1}}/>
                   <button onClick={handleAI} disabled={aiLoad||!form.name} className="btn-press" style={{background:aiLoad?"#E2E8F0":`linear-gradient(135deg,${N},${G})`,border:"none",borderRadius:12,padding:"12px 14px",cursor:(aiLoad||!form.name)?"not-allowed":"pointer",color:"#fff",fontWeight:900,fontSize:13,fontFamily:"inherit",whiteSpace:"nowrap",flexShrink:0,opacity:(aiLoad||!form.name)?.5:1}}>
                     {aiLoad?"⏳ IA...":"✨ IA"}
                   </button>
                 </div>
-                <label style={LS}>Descrição</label>
+                <label style={LS2}>Descrição</label>
                 <textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="Descreva o serviço..." rows={2} style={{...IS,resize:"vertical"}}/>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:4}}>
-                  <div><label style={LS}>Preço (R$) *</label><input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="0" style={IS}/></div>
-                  <div><label style={LS}>Unidade</label><select value={form.unit} onChange={e=>setForm({...form,unit:e.target.value})} style={IS}>{UNITS.map(u=><option key={u}>{u}</option>)}</select></div>
+                  <div><label style={LS2}>Preço (R$) *</label><input type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="0" style={IS}/></div>
+                  <div><label style={LS2}>Unidade</label><select value={form.unit} onChange={e=>setForm({...form,unit:e.target.value})} style={IS}>{UNITS.map(u=><option key={u}>{u}</option>)}</select></div>
                 </div>
                 <div style={{display:"flex",gap:10,marginTop:18}}>
                   <Btn onClick={handleSave} variant="green" small>💾 Salvar</Btn>
@@ -804,21 +1016,59 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
                     <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
                       <div>
                         <div style={{fontWeight:800,fontSize:15}}>Pedido #{o.id}</div>
-                        <div style={{fontSize:13,color:"#718096",fontWeight:600}}>{o.clientName} · 📍 {o.neighborhood}</div>
+                        <div style={{fontSize:13,color:"#718096",fontWeight:600}}>{o.clientName} · 📍 {o.neighborhood}, {o.city}</div>
                         <div style={{fontSize:12,color:"#A0AEC0",fontWeight:600}}>{o.address} · {o.date}</div>
+                        {o.clientPhone&&<div style={{fontSize:12,color:"#718096",fontWeight:600,marginTop:2}}>📱 {o.clientPhone}</div>}
                       </div>
                       <Badge status={o.status}/>
                     </div>
                     {o.items.map(i=><div key={i.serviceId} style={{fontSize:13,color:"#4A5568",fontWeight:600,marginBottom:3}}>• {i.name} × {i.qty}</div>)}
                     <div style={{fontSize:13,color:"#718096",fontWeight:600,marginTop:6}}>📍 {o.distance} km · Taxa {fmt(o.freight)}</div>
-                    <div style={{marginTop:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    {o.ratingDone&&(
+                      <div style={{marginTop:8,background:"#FFFBEB",borderRadius:10,padding:"8px 12px"}}>
+                        <Stars rating={o.rating} size={13}/>
+                        {o.ratingComment&&<div style={{fontSize:12,color:"#92400E",marginTop:3}}>"{o.ratingComment}"</div>}
+                      </div>
+                    )}
+                    <div style={{marginTop:12,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
                       <span style={{fontWeight:900,fontSize:17,color:G}}>{fmt(o.total)}</span>
-                      <select value={o.status} onChange={e=>setOrders(prev=>prev.map(x=>x.id===o.id?{...x,status:e.target.value}:x))} style={{...IS,width:"auto",padding:"8px 12px",fontSize:13}}>
-                        {Object.entries(STATUS).map(([k,{label}])=><option key={k} value={k}>{label}</option>)}
-                      </select>
+                      <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                        <WABtn msg={`Olá ${o.clientName}! Sou ${curr.name} do Helplar. Seu pedido #${o.id} está ${STATUS[o.status].label.toLowerCase()}.`} label="WhatsApp cliente"/>
+                        <select value={o.status} onChange={e=>setOrders(prev=>prev.map(x=>x.id===o.id?{...x,status:e.target.value}:x))} style={{...IS,width:"auto",padding:"8px 12px",fontSize:13}}>
+                          {Object.entries(STATUS).map(([k,{label}])=><option key={k} value={k}>{label}</option>)}
+                        </select>
+                      </div>
                     </div>
                   </Card>
                 ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* NOTIFICATIONS */}
+        {tab==="notif"&&(
+          <>
+            <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:14}}>🔔 Notificações</div>
+            {(curr.notifications||[]).length===0?(
+              <Card style={{textAlign:"center",padding:44}}>
+                <div style={{fontSize:52,marginBottom:12}}>🔔</div>
+                <div style={{fontWeight:700,color:"#718096"}}>Nenhuma notificação</div>
+              </Card>
+            ):(
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                {[...(curr.notifications||[])].reverse().map(n=>(
+                  <Card key={n.id} style={{borderLeft:`4px solid ${n.read?"#E2E8F0":G}`,opacity:n.read?.8:1}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                      <div>
+                        <div style={{fontWeight:800,fontSize:14,color:"#1A202C"}}>{n.msg}</div>
+                        <div style={{fontSize:12,color:"#A0AEC0",marginTop:4}}>📅 {n.date}</div>
+                      </div>
+                      {!n.read&&<span style={{background:GL,color:G,fontSize:11,fontWeight:800,padding:"3px 9px",borderRadius:10}}>Novo</span>}
+                    </div>
+                  </Card>
+                ))}
+                <button onClick={()=>setProviders(prev=>prev.map(p=>p.id===curr.id?{...p,notifications:[]}:p))} style={{background:"none",border:"none",color:"#A0AEC0",cursor:"pointer",fontSize:13,fontWeight:700,marginTop:4,fontFamily:"inherit"}}>🗑️ Limpar notificações</button>
               </div>
             )}
           </>
@@ -830,14 +1080,59 @@ function ProviderDashboard({provider,providers,setProviders,orders,setOrders,go,
             <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:4}}>Cadastrar Prestador</div>
             <div style={{fontSize:14,color:"#718096",fontWeight:600,marginBottom:16}}>Adicione um novo profissional à plataforma</div>
             <Card>
-              <label style={LS}>Nome completo *</label>
+              <label style={LS2}>Nome completo *</label>
               <input value={regForm.name} onChange={e=>setRegForm({...regForm,name:e.target.value})} placeholder="Nome do prestador" style={IS}/>
-              <label style={LS}>Categoria de atuação</label>
+              <label style={LS2}>Senha de acesso *</label>
+              <input type="password" value={regForm.password} onChange={e=>setRegForm({...regForm,password:e.target.value})} placeholder="Senha para login" style={IS}/>
+              <label style={LS2}>Categoria de atuação</label>
               <select value={regForm.category} onChange={e=>setRegForm({...regForm,category:e.target.value})} style={IS}>{CATS.map(c=><option key={c}>{c}</option>)}</select>
-              <label style={LS}>Bairro</label>
-              <select value={regForm.neighborhood} onChange={e=>setRegForm({...regForm,neighborhood:e.target.value})} style={IS}>{HOODS.map(h=><option key={h.name}>{h.name}</option>)}</select>
+              <label style={LS2}>Cidade</label>
+              <select value={regForm.city} onChange={e=>{const hs=CITIES[e.target.value]||[];setRegForm({...regForm,city:e.target.value,neighborhood:hs[0]?.name||""});}} style={IS}>
+                {Object.keys(CITIES).map(c=><option key={c}>{c}</option>)}
+              </select>
+              <label style={LS2}>Bairro</label>
+              <select value={regForm.neighborhood} onChange={e=>setRegForm({...regForm,neighborhood:e.target.value})} style={IS}>
+                {(CITIES[regForm.city]||[]).map(h=><option key={h.name}>{h.name}</option>)}
+              </select>
               <div style={{marginTop:20}}>
-                <Btn onClick={()=>{if(!regForm.name)return;const h=HOODS.find(x=>x.name===regForm.neighborhood);const ini=regForm.name.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();setProviders(prev=>[...prev,{id:Date.now(),name:regForm.name,category:regForm.category,neighborhood:regForm.neighborhood,lat:h?.lat||-26.24,lng:h?.lng||-48.64,avatar:ini,rating:5.0,reviews:0,active:true,services:[]}]);setRegForm({name:"",category:CATS[0],neighborhood:HOODS[0].name});}} variant="green" full disabled={!regForm.name}>✅ Cadastrar Prestador</Btn>
+                <Btn onClick={()=>{
+                  if(!regForm.name||!regForm.password)return;
+                  const h=ALL_HOODS.find(x=>x.name===regForm.neighborhood&&CITIES[regForm.city]?.find(y=>y.name===x.name));
+                  const ini=regForm.name.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
+                  setProviders(prev=>[...prev,{id:Date.now(),name:regForm.name,category:regForm.category,city:regForm.city,neighborhood:regForm.neighborhood,lat:h?.lat||-26.24,lng:h?.lng||-48.64,avatar:ini,rating:5.0,reviews:0,active:true,password:regForm.password,services:[],notifications:[]}]);
+                  setRegForm({name:"",category:CATS[0],city:Object.keys(CITIES)[0],neighborhood:Object.values(CITIES)[0][0].name,password:""});
+                  toast("✅ Prestador cadastrado com sucesso!");
+                }} variant="green" full disabled={!regForm.name||!regForm.password}>✅ Cadastrar Prestador</Btn>
+              </div>
+            </Card>
+          </>
+        )}
+
+        {/* SENHA */}
+        {tab==="senha"&&(
+          <>
+            <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:4}}>🔑 Alterar Senha</div>
+            <div style={{fontSize:14,color:"#718096",fontWeight:600,marginBottom:16}}>Atualize sua senha de acesso à plataforma</div>
+            <Card>
+              <label style={LS2}>Senha atual *</label>
+              <input type="password" value={pwForm.current} onChange={e=>{setPwError("");setPwForm({...pwForm,current:e.target.value});}} placeholder="Digite sua senha atual" style={{...IS,border:`2px solid ${pwError.includes("atual")?"#EF4444":"#E2E8F0"}`}}/>
+              <label style={LS2}>Nova senha *</label>
+              <input type="password" value={pwForm.novo} onChange={e=>{setPwError("");setPwForm({...pwForm,novo:e.target.value});}} placeholder="Nova senha (mínimo 4 caracteres)" style={{...IS,border:`2px solid ${pwError.includes("caractere")||pwError.includes("coincidem")?"#EF4444":"#E2E8F0"}`}}/>
+              <label style={LS2}>Confirmar nova senha *</label>
+              <input type="password" value={pwForm.confirm} onChange={e=>{setPwError("");setPwForm({...pwForm,confirm:e.target.value});}} placeholder="Repita a nova senha" style={{...IS,border:`2px solid ${pwError.includes("coincidem")?"#EF4444":"#E2E8F0"}`}}/>
+              {pwError&&<div className="slide-down" style={{color:"#DC2626",fontSize:13,fontWeight:700,marginTop:10,background:"#FEF2F2",padding:"10px 14px",borderRadius:10,border:"1px solid #FECACA"}}>{pwError}</div>}
+              <div style={{marginTop:20}}>
+                <Btn onClick={()=>{
+                  setPwError("");
+                  if(!pwForm.current||!pwForm.novo||!pwForm.confirm){setPwError("⚠️ Preencha todos os campos.");return;}
+                  if(pwForm.current!==curr.password){setPwError("⚠️ Senha atual incorreta.");return;}
+                  if(pwForm.novo.length<4){setPwError("⚠️ A nova senha deve ter pelo menos 4 caracteres.");return;}
+                  if(pwForm.novo!==pwForm.confirm){setPwError("⚠️ As senhas não coincidem. Verifique e tente novamente.");return;}
+                  setProviders(prev=>prev.map(p=>p.id===curr.id?{...p,password:pwForm.novo}:p));
+                  setCurrentProvider(prev=>({...prev,password:pwForm.novo}));
+                  setPwForm({current:"",novo:"",confirm:""});
+                  toast("✅ Senha alterada com sucesso!");
+                }} variant="green" full disabled={!pwForm.current||!pwForm.novo||!pwForm.confirm}>🔑 Salvar nova senha</Btn>
               </div>
             </Card>
           </>
@@ -863,7 +1158,7 @@ function AdminLogin({setAdminLoggedIn,go}){
         </div>
         <div style={{background:"rgba(255,255,255,.97)",borderRadius:20,padding:28,boxShadow:"0 8px 40px rgba(0,0,0,.2)"}}>
           <label style={{fontSize:14,fontWeight:700,color:"#4A5568",display:"block",marginBottom:8}}>Senha de acesso</label>
-          <input type="password" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==="Enter"&&tryLogin()} placeholder="Digite a senha" style={{...IS,border:`2px solid ${err?"#EF4444":"#E2E8F0"}`,marginBottom:6,transition:"border .2s"}}/>
+          <input type="password" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==="Enter"&&tryLogin()} placeholder="Digite a senha" style={{...IS,border:`2px solid ${err?"#EF4444":"#E2E8F0"}`,marginBottom:6}}/>
           {err&&<div style={{color:"#EF4444",fontSize:13,fontWeight:700,marginBottom:12}}>⚠️ Senha incorreta. Use: admin</div>}
           <div style={{marginTop:16}}><Btn onClick={tryLogin} variant="primary" full>🔐 Entrar</Btn></div>
           <div style={{textAlign:"center",marginTop:16}}>
@@ -878,9 +1173,13 @@ function AdminLogin({setAdminLoggedIn,go}){
 // ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
 function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLoggedIn}){
   const[tab,setTab]=useState("dashboard");
+  const[pwEdit,setPwEdit]=useState({});
   const totalRevenue=orders.filter(o=>o.status==="completed").reduce((s,o)=>s+o.total,0);
   const active=providers.filter(p=>p.active).length;
   const totalSvcs=providers.flatMap(p=>p.services).length;
+  const pendingOrders=orders.filter(o=>o.status==="pending").length;
+  const allRated=orders.filter(o=>o.ratingDone&&o.rating);
+  const avgRating=allRated.length?avg(allRated.map(o=>o.rating)):0;
 
   return(
     <div style={{minHeight:"100vh",background:"#F0F4F8"}}>
@@ -888,12 +1187,12 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
         <div style={{padding:"18px 18px 0"}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}>
             <img src={LOGO} alt="Helplar" style={{height:42,borderRadius:10,background:"rgba(255,255,255,.95)",padding:"3px 8px",objectFit:"contain"}}/>
-            <div style={{color:"#fff",fontWeight:900,fontSize:18}}>⚙️ Administrador</div>
+            <div style={{color:"#fff",fontWeight:900,fontSize:18}}>⚙️ Admin</div>
             <button onClick={()=>{setAdminLoggedIn(false);go("home");}} style={{background:"rgba(255,255,255,.15)",border:"none",color:"#fff",borderRadius:10,padding:"8px 13px",cursor:"pointer",fontSize:13,fontWeight:700,backdropFilter:"blur(4px)"}}>Sair</button>
           </div>
-          <div style={{display:"flex",gap:2}}>
-            {[["dashboard","📊 Dashboard"],["providers","👷 Prestadores"],["orders","📋 Pedidos"]].map(([k,lbl])=>(
-              <button key={k} onClick={()=>setTab(k)} style={{flex:1,background:tab===k?"#fff":"transparent",border:"none",borderRadius:"10px 10px 0 0",padding:"10px 4px",color:tab===k?N:"rgba(255,255,255,.7)",fontWeight:tab===k?800:600,cursor:"pointer",fontSize:12,fontFamily:"inherit",transition:"all .2s"}}>
+          <div style={{display:"flex",gap:2,overflowX:"auto"}}>
+            {[["dashboard","📊 Dashboard"],["providers","👷 Prestadores"],["orders","📋 Pedidos"],["ratings","⭐ Avaliações"]].map(([k,lbl])=>(
+              <button key={k} onClick={()=>setTab(k)} style={{flex:"0 0 auto",background:tab===k?"#fff":"transparent",border:"none",borderRadius:"10px 10px 0 0",padding:"10px 14px",color:tab===k?N:"rgba(255,255,255,.7)",fontWeight:tab===k?800:600,cursor:"pointer",fontSize:11,fontFamily:"inherit",transition:"all .2s",whiteSpace:"nowrap"}}>
                 {lbl}
               </button>
             ))}
@@ -906,10 +1205,12 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
           <>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
               {[
-                {icon:"👷",label:"Prestadores ativos",value:active,bg:"#EBF8FF",color:"#2B6CB0"},
-                {icon:"📋",label:"Total de pedidos",value:orders.length,bg:"#F0FFF4",color:"#276749"},
-                {icon:"💰",label:"Receita gerada",value:fmt(totalRevenue),bg:"#FFFBEB",color:"#92400E"},
-                {icon:"🛠️",label:"Serviços cadastrados",value:totalSvcs,bg:"#FAF5FF",color:"#553C9A"},
+                {icon:"👷",label:"Ativos",value:active,bg:"#EBF8FF",color:"#2B6CB0"},
+                {icon:"📋",label:"Pedidos",value:orders.length,bg:"#F0FFF4",color:"#276749"},
+                {icon:"💰",label:"Receita",value:fmt(totalRevenue),bg:"#FFFBEB",color:"#92400E"},
+                {icon:"🛠️",label:"Serviços",value:totalSvcs,bg:"#FAF5FF",color:"#553C9A"},
+                {icon:"⏳",label:"Aguardando",value:pendingOrders,bg:"#FEF3C7",color:"#92400E"},
+                {icon:"⭐",label:"Nota Média",value:avgRating?avgRating.toFixed(1):"—",bg:"#FFFBEB",color:"#B45309"},
               ].map(s=>(
                 <div key={s.label} style={{background:s.bg,borderRadius:16,padding:"16px",textAlign:"center",boxShadow:"0 2px 10px rgba(0,0,0,.06)"}}>
                   <div style={{fontSize:30,lineHeight:1,marginBottom:6}}>{s.icon}</div>
@@ -941,20 +1242,31 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
           <>
             <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:14}}>Gerenciar Prestadores</div>
             <div style={{display:"flex",flexDirection:"column",gap:12}}>
-              {providers.map(p=>(
-                <Card key={p.id} style={{opacity:p.active?1:.65}}>
-                  <div style={{display:"flex",gap:13,alignItems:"center"}}>
-                    <Avatar initials={p.avatar} size={46} bg={p.active?N:"#A0AEC0"}/>
-                    <div style={{flex:1}}>
-                      <div style={{fontWeight:800,fontSize:15,color:p.active?"#1A202C":"#A0AEC0"}}>{p.name}</div>
-                      <div style={{fontSize:13,color:"#718096",fontWeight:600,marginTop:2}}>{p.category} · {p.neighborhood} · {p.services.length} serviços</div>
+              {providers.map(p=>{
+                const pOrders=orders.filter(o=>o.providerId===p.id&&o.ratingDone&&o.rating);
+                const pRating=pOrders.length?avg(pOrders.map(o=>o.rating)):p.rating;
+                return(
+                  <Card key={p.id} style={{opacity:p.active?1:.65}}>
+                    <div style={{display:"flex",gap:13,alignItems:"center",marginBottom:8}}>
+                      <Avatar initials={p.avatar} size={46} bg={p.active?N:"#A0AEC0"}/>
+                      <div style={{flex:1}}>
+                        <div style={{fontWeight:800,fontSize:15,color:p.active?"#1A202C":"#A0AEC0"}}>{p.name}</div>
+                        <div style={{fontSize:13,color:"#718096",fontWeight:600,marginTop:2}}>{p.category} · {p.neighborhood}, {p.city||"—"} · {p.services.length} serviços</div>
+                        <Stars rating={pRating} size={12}/>
+                      </div>
                     </div>
-                    <button onClick={()=>setProviders(prev=>prev.map(x=>x.id===p.id?{...x,active:!x.active}:x))} className="btn-press" style={{background:p.active?"#FEE2E2":GL,border:"none",borderRadius:10,padding:"9px 15px",color:p.active?"#DC2626":"#276749",cursor:"pointer",fontSize:13,fontWeight:800,fontFamily:"inherit",whiteSpace:"nowrap"}}>
-                      {p.active?"Inativar":"Ativar"}
-                    </button>
-                  </div>
-                </Card>
-              ))}
+                    <div style={{display:"flex",gap:9,alignItems:"center",marginTop:4}}>
+                      <div style={{flex:1}}>
+                        <input placeholder="Nova senha" value={pwEdit[p.id]||""} onChange={e=>setPwEdit(prev=>({...prev,[p.id]:e.target.value}))} style={{...IS,padding:"8px 12px",fontSize:12}}/>
+                      </div>
+                      {pwEdit[p.id]&&<button onClick={()=>{setProviders(prev=>prev.map(x=>x.id===p.id?{...x,password:pwEdit[p.id]}:x));setPwEdit(prev=>({...prev,[p.id]:""}));}} style={{background:GL,border:"none",borderRadius:9,padding:"8px 12px",color:G,fontWeight:800,cursor:"pointer",fontSize:12,fontFamily:"inherit",flexShrink:0}}>💾</button>}
+                      <button onClick={()=>setProviders(prev=>prev.map(x=>x.id===p.id?{...x,active:!x.active}:x))} className="btn-press" style={{background:p.active?"#FEE2E2":GL,border:"none",borderRadius:10,padding:"9px 15px",color:p.active?"#DC2626":"#276749",cursor:"pointer",fontSize:13,fontWeight:800,fontFamily:"inherit",whiteSpace:"nowrap",flexShrink:0}}>
+                        {p.active?"Inativar":"Ativar"}
+                      </button>
+                    </div>
+                  </Card>
+                );
+              })}
             </div>
           </>
         )}
@@ -970,11 +1282,13 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
                       <div>
                         <div style={{fontWeight:800,fontSize:15}}>Pedido #{o.id}</div>
                         <div style={{fontSize:13,color:"#718096",fontWeight:600}}>{o.clientName} → {o.providerName}</div>
-                        <div style={{fontSize:12,color:"#A0AEC0",fontWeight:600}}>{o.neighborhood} · {o.date}</div>
+                        <div style={{fontSize:12,color:"#A0AEC0",fontWeight:600}}>{o.neighborhood}, {o.city} · {o.date}</div>
+                        {o.clientPhone&&<div style={{fontSize:12,color:"#718096"}}>📱 {o.clientPhone}</div>}
                       </div>
                       <span style={{fontWeight:900,color:G,fontSize:16}}>{fmt(o.total)}</span>
                     </div>
                     {o.items.map(i=><div key={i.serviceId} style={{fontSize:13,color:"#4A5568",fontWeight:600,marginBottom:3}}>• {i.name} × {i.qty} = {fmt(i.price*i.qty)}</div>)}
+                    {o.ratingDone&&<div style={{marginTop:8}}><Stars rating={o.rating} size={13}/>{o.ratingComment&&<span style={{fontSize:12,color:"#92400E",marginLeft:8}}>"{o.ratingComment}"</span>}</div>}
                     <div style={{marginTop:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                       <Badge status={o.status}/>
                       <select value={o.status} onChange={e=>setOrders(prev=>prev.map(x=>x.id===o.id?{...x,status:e.target.value}:x))} style={{...IS,width:"auto",padding:"8px 12px",fontSize:13}}>
@@ -987,6 +1301,36 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
             )}
           </>
         )}
+
+        {tab==="ratings"&&(
+          <>
+            <div style={{fontWeight:800,fontSize:17,color:N,marginBottom:14}}>⭐ Avaliações dos Clientes</div>
+            {allRated.length===0?(
+              <Card style={{textAlign:"center",padding:44}}><div style={{fontSize:52,marginBottom:12}}>⭐</div><div style={{fontWeight:700,color:"#718096"}}>Nenhuma avaliação ainda</div></Card>
+            ):(
+              <>
+                <Card style={{marginBottom:14,border:`2px solid #FFFBEB`,textAlign:"center"}}>
+                  <div style={{fontSize:44,fontWeight:900,color:"#B45309"}}>{avgRating.toFixed(1)}</div>
+                  <Stars rating={avgRating} size={22}/>
+                  <div style={{fontSize:13,color:"#A0AEC0",marginTop:8}}>{allRated.length} avaliações</div>
+                </Card>
+                <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                  {[...allRated].reverse().map(o=>(
+                    <Card key={o.id} style={{padding:"14px 16px"}}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                        <div style={{fontWeight:800,fontSize:14}}>{o.clientName}</div>
+                        <div style={{fontSize:12,color:"#A0AEC0"}}>{o.date}</div>
+                      </div>
+                      <div style={{fontSize:13,color:"#718096",marginBottom:6}}>{o.providerName}</div>
+                      <Stars rating={o.rating} size={14}/>
+                      {o.ratingComment&&<div style={{fontSize:13,color:"#4A5568",marginTop:6,fontStyle:"italic"}}>"{o.ratingComment}"</div>}
+                    </Card>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
@@ -994,15 +1338,22 @@ function AdminDashboard({providers,setProviders,orders,setOrders,go,setAdminLogg
 
 // ── ROOT ──────────────────────────────────────────────────────────────────────
 function HelplarApp(){
+  const saved=loadState();
   const[view,setView]=useState("home");
-  const[providers,setProviders]=useState(INIT_PROVIDERS);
-  const[orders,setOrders]=useState(INIT_ORDERS);
+  const[providers,setProviders]=useState(saved?.providers||INIT_PROVIDERS);
+  const[orders,setOrders]=useState(saved?.orders||INIT_ORDERS);
   const[currentProvider,setCurrentProvider]=useState(null);
   const[selectedProvider,setSelectedProvider]=useState(null);
   const[cart,setCart]=useState([]);
   const[searchQuery,setSearchQuery]=useState("");
   const[adminLoggedIn,setAdminLoggedIn]=useState(false);
   const[orderConf,setOrderConf]=useState(null);
+  const[toastMsg,setToastMsg]=useState(null);
+
+  // persist on every change
+  useEffect(()=>{saveState({providers,orders});},[providers,orders]);
+
+  const toast=(msg)=>{setToastMsg(msg);};
 
   const go=v=>setView(v);
   const addToCart=(svc,providerId)=>setCart(prev=>{
@@ -1019,18 +1370,30 @@ function HelplarApp(){
   const cartCount=cart.reduce((s,i)=>s+i.qty,0);
   const syncedProv=currentProvider?(providers.find(p=>p.id===currentProvider.id)||currentProvider):null;
 
+  // wrap setProviders and setOrders to also update currentProvider if needed
+  const setProvidersWrapped=(updater)=>{
+    setProviders(prev=>{
+      const next=typeof updater==="function"?updater(prev):updater;
+      if(currentProvider){
+        const updated=next.find(p=>p.id===currentProvider.id);
+        if(updated)setCurrentProvider(updated);
+      }
+      return next;
+    });
+  };
+
   const screen=()=>{
     switch(view){
       case"home":return <HomeScreen go={go}/>;
-      case"client":return <ClientHome providers={providers} cartCount={cartCount} orders={orders} go={go} setSelectedProvider={setSelectedProvider} searchQuery={searchQuery} setSearchQuery={setSearchQuery}/>;
-      case"client-provider":return selectedProvider?<ProviderDetail provider={providers.find(p=>p.id===selectedProvider.id)||selectedProvider} cart={cart} addToCart={addToCart} removeFromCart={removeFromCart} cartCount={cartCount} cartTotal={cartTotal} go={go}/>:<ClientHome providers={providers} cartCount={cartCount} orders={orders} go={go} setSelectedProvider={setSelectedProvider} searchQuery={searchQuery} setSearchQuery={setSearchQuery}/>;
+      case"client":return <ClientHome providers={providers} cartCount={cartCount} orders={orders} go={go} setSelectedProvider={setSelectedProvider} searchQuery={searchQuery} setSearchQuery={setSearchQuery} setOrders={setOrders} toast={toast}/>;
+      case"client-provider":return selectedProvider?<ProviderDetail provider={providers.find(p=>p.id===selectedProvider.id)||selectedProvider} orders={orders} cart={cart} addToCart={addToCart} removeFromCart={removeFromCart} cartCount={cartCount} cartTotal={cartTotal} go={go}/>:<ClientHome providers={providers} cartCount={cartCount} orders={orders} go={go} setSelectedProvider={setSelectedProvider} searchQuery={searchQuery} setSearchQuery={setSearchQuery} setOrders={setOrders} toast={toast}/>;
       case"client-cart":return <CartScreen cart={cart} addToCart={addToCart} removeFromCart={removeFromCart} cartTotal={cartTotal} go={go} providers={providers}/>;
-      case"client-checkout":return <CheckoutScreen cart={cart} cartTotal={cartTotal} providers={providers} go={go} orders={orders} setOrders={setOrders} setCart={setCart} setOrderConfirmation={setOrderConf}/>;
+      case"client-checkout":return <CheckoutScreen cart={cart} cartTotal={cartTotal} providers={providers} go={go} orders={orders} setOrders={setOrders} setCart={setCart} setOrderConfirmation={setOrderConf} setProviders={setProvidersWrapped} toast={toast}/>;
       case"client-confirmation":return <ConfirmationScreen order={orderConf} go={go}/>;
       case"provider-login":return <ProviderLogin providers={providers} setCurrentProvider={setCurrentProvider} go={go}/>;
-      case"provider-dashboard":return syncedProv?<ProviderDashboard provider={syncedProv} providers={providers} setProviders={setProviders} orders={orders} setOrders={setOrders} go={go} setCurrentProvider={setCurrentProvider}/>:<ProviderLogin providers={providers} setCurrentProvider={setCurrentProvider} go={go}/>;
+      case"provider-dashboard":return syncedProv?<ProviderDashboard provider={syncedProv} providers={providers} setProviders={setProvidersWrapped} orders={orders} setOrders={setOrders} go={go} setCurrentProvider={setCurrentProvider} toast={toast}/>:<ProviderLogin providers={providers} setCurrentProvider={setCurrentProvider} go={go}/>;
       case"admin-login":return <AdminLogin setAdminLoggedIn={setAdminLoggedIn} go={go}/>;
-      case"admin-dashboard":return adminLoggedIn?<AdminDashboard providers={providers} setProviders={setProviders} orders={orders} setOrders={setOrders} go={go} setAdminLoggedIn={setAdminLoggedIn}/>:<AdminLogin setAdminLoggedIn={setAdminLoggedIn} go={go}/>;
+      case"admin-dashboard":return adminLoggedIn?<AdminDashboard providers={providers} setProviders={setProvidersWrapped} orders={orders} setOrders={setOrders} go={go} setAdminLoggedIn={setAdminLoggedIn}/>:<AdminLogin setAdminLoggedIn={setAdminLoggedIn} go={go}/>;
       default:return <HomeScreen go={go}/>;
     }
   };
@@ -1038,19 +1401,18 @@ function HelplarApp(){
   return(
     <div style={{fontFamily:"'Nunito',system-ui,sans-serif",background:"#F0F4F8",minHeight:"100vh",maxWidth:680,margin:"0 auto"}}>
       {screen()}
+      {toastMsg&&<Toast msg={toastMsg} onDone={()=>setToastMsg(null)}/>}
     </div>
   );
 }
-
 
 // ── FLOATING SHARE BUTTON ─────────────────────────────────────────────────────
 function FloatingShare(){
   const[open,setOpen]=useState(false);
   const url=window.location.href;
-  const msg=encodeURIComponent("🏠 *Helplar Serviços*\nContrate profissionais de qualidade na sua região!\nEletricistaas, encanadores, limpeza e muito mais. 👇\n"+url);
+  const msg=encodeURIComponent("🏠 *Helplar Serviços*\nContrate profissionais de qualidade na sua região!\nEletricistas, encanadores, limpeza e muito mais. 👇\n"+url);
   const waLink="https://wa.me/?text="+msg;
-  const copyLink=()=>{navigator.clipboard?.writeText(url).then(()=>{alert("✅ Link copiado! Cole onde quiser.");});};
-
+  const copyLink=()=>{navigator.clipboard?.writeText(url).then(()=>{alert("✅ Link copiado!");});};
   return(
     <div style={{position:"fixed",bottom:82,right:16,zIndex:999,display:"flex",flexDirection:"column",alignItems:"flex-end",gap:10}}>
       {open&&(
